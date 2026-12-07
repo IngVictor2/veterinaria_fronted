@@ -268,6 +268,24 @@ export const routes: Routes = [
         loadComponent: () => import('./features/auth/register/register.component').then((m) => m.RegisterComponent),
       },
       {
+        path: 'recuperar-password',
+        canActivate: [guestGuard],
+        title: 'Recuperar contraseña | VetClinic',
+        loadComponent: () =>
+          import('./features/auth/recuperar-password/recuperar-password.component').then(
+            (m) => m.RecuperarPasswordComponent,
+          ),
+      },
+      {
+        path: 'reset-password',
+        canActivate: [guestGuard],
+        title: 'Nueva contraseña | VetClinic',
+        loadComponent: () =>
+          import('./features/auth/reset-password/reset-password.component').then(
+            (m) => m.ResetPasswordComponent,
+          ),
+      },
+      {
         path: 'activate-account',
         canActivate: [authGuard],
         loadComponent: () =>

@@ -30,6 +30,18 @@ export interface ChangePasswordRequest {
   nuevaPassword: string;
 }
 
+export interface SolicitarRecuperacionRequest {
+  correo: string;
+}
+
+export interface RestablecerPasswordRequest {
+  password: string;
+}
+
+export interface MensajeResponse {
+  mensaje: string;
+}
+
 export interface Usuario {
   idUsuario: number;
   nombreUsuario: string;

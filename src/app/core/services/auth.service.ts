@@ -150,6 +150,17 @@ export class AuthService {
     await firstValueFrom(this.authApi.register(data));
   }
 
+  async solicitarRecuperacion(correo: string): Promise<string> {
+    const respuesta = await firstValueFrom(
+      this.authApi.solicitarRecuperacion({ correo }),
+    );
+    return respuesta.mensaje;
+  }
+
+  async restablecerPassword(token: string, password: string): Promise<void> {
+    await firstValueFrom(this.authApi.resetPassword(token, { password }));
+  }
+
   async logout(): Promise<void> {
     try {
       await firstValueFrom(this.authApi.logout());

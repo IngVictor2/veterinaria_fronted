@@ -94,6 +94,12 @@ import { AuthService } from '../../../core/services/auth.service';
           </div>
         </div>
 
+        <div class="form-field flex justify-end">
+          <a routerLink="/recuperar-password" class="text-xs font-bold text-[#9D343C] hover:text-[#7D2931]">
+            ¿Olvidaste tu contraseña?
+          </a>
+        </div>
+
         <div class="form-field">
           <button
             type="submit"
