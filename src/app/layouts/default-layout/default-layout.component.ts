@@ -24,7 +24,7 @@ import { AuthService } from '../../core/services/auth.service';
         >
           <div class="sidebar-brand px-3 h-16 shrink-0 flex items-center justify-between">
             <h1 class="text-lg font-bold text-[#374151] flex items-center gap-2">
-              <img src="/logo.svg" alt="VetClinic" class="w-8 h-8 rounded-full" />
+              <img src="/logo.png" alt="VetClinic" class="w-8 h-8 rounded-full" />
               <span class="sidebar-label">VetClinic</span>
             </h1>
             <button

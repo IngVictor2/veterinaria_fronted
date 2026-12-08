@@ -10,7 +10,7 @@ import { RouterLink } from '@angular/router';
         <div>
           <a routerLink="/" class="flex items-center gap-3">
             <img
-              src="/logo.svg"
+              src="/logo.png"
               alt="VetClinic"
               class="h-11 w-11 rounded-full border border-[#9D343C]/30 bg-[#9D343C]/20 p-1"
             />
