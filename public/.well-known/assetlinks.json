@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "co.edu.iub.vetclinic",
+      "sha256_cert_fingerprints": [
+        "F4:8B:2F:A0:FE:42:66:C8:BB:07:B5:95:22:28:3E:2D:FF:EE:7F:83:17:D7:4E:F2:A7:7D:EB:CB:0A:73:46:21"
+      ]
+    }
+  }
+]
