@@ -323,30 +323,32 @@ export class ClienteCitaFormComponent implements OnInit {
     const esHoy = this.fechaCita() === this.minDate();
     const ahora = new Date();
     const minutosAhora = esHoy ? ahora.getHours() * 60 + ahora.getMinutes() : -1;
+    const duracion = this.duracionServicio();
 
-    for (let h = inicio; h < fin; h++) {
-      for (let m = 0; m < 60; m += 30) {
-        const slotInicio = h * 60 + m;
-        const horaFin = slotInicio + this.duracionServicio();
-        if (horaFin > fin * 60) break;
+    for (
+      let slotInicio = inicio * 60;
+      slotInicio + duracion <= fin * 60;
+      slotInicio += duracion
+    ) {
+      const horaFin = slotInicio + duracion;
+      if (esHoy && slotInicio <= minutosAhora) continue;
 
-        if (esHoy && slotInicio <= minutosAhora) continue;
+      const h = Math.floor(slotInicio / 60);
+      const m = slotInicio % 60;
+      const horaStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      const ocupada = this.citasDelDia().some((c) => {
+        if (c.estadoCita === 'CANCELADA' || c.estadoCita === 'ATENDIDA') return false;
+        if (c.tipoServicio !== this.tipoServicio()) return false;
+        const parts = c.horaCita.split(':');
+        const cH = parseInt(parts[0] || '0');
+        const cM = parseInt(parts[1] || '0');
+        const cInicio = cH * 60 + cM;
+        const cFin = cInicio + getDuracionServicio(c.tipoServicio);
+        return slotInicio < cFin && horaFin > cInicio;
+      });
 
-        const horaStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-        const ocupada = this.citasDelDia().some((c) => {
-          if (c.estadoCita === 'CANCELADA' || c.estadoCita === 'ATENDIDA') return false;
-          if (c.tipoServicio !== this.tipoServicio()) return false;
-          const parts = c.horaCita.split(':');
-          const cH = parseInt(parts[0] || '0');
-          const cM = parseInt(parts[1] || '0');
-          const cInicio = cH * 60 + cM;
-          const cFin = cInicio + getDuracionServicio(c.tipoServicio);
-          return slotInicio < cFin && horaFin > cInicio;
-        });
-
-        if (!ocupada) {
-          horas.push(horaStr);
-        }
+      if (!ocupada) {
+        horas.push(horaStr);
       }
     }
 
