@@ -78,7 +78,7 @@ export function estadoApertura(fecha: Date = new Date()): EstadoApertura {
   };
 }
 
-function partesEnBogota(fecha: Date): PartesFecha {
+export function partesEnBogota(fecha: Date = new Date()): PartesFecha {
   const partes = FORMATO_BOGOTA.formatToParts(fecha);
   const valor = (tipo: string): string => partes.find((parte) => parte.type === tipo)?.value ?? '0';
 
