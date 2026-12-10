@@ -1,3 +1,5 @@
+import { esFestivo } from '../../datos/clinica';
+
 export interface Cita {
   idCita: number;
   idMascota: number;
@@ -42,8 +44,10 @@ export function getDuracionServicio(tipoServicio: string): number {
 }
 
 export function getHorarioLaboral(fecha: Date): { inicio: number; fin: number } {
-  const esDomingo = fecha.getDay() === 0;
-  return esDomingo ? { inicio: 7, fin: 13 } : { inicio: 7, fin: 18 };
+  const diaCorto =
+    fecha.getDay() === 0 ||
+    esFestivo(fecha.getFullYear(), fecha.getMonth() + 1, fecha.getDate());
+  return diaCorto ? { inicio: 7, fin: 13 } : { inicio: 7, fin: 18 };
 }
 
 export function formatHora(hora: string | undefined): string {
