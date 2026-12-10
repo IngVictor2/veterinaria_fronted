@@ -47,9 +47,9 @@ import { ActualizarClienteRequest, CrearClienteRequest } from '../../../core/mod
             <div class="form-control">
               <label class="label py-0"><span class="label-text font-medium text-sm">Numero *</span></label>
               <input name="numeroDocumento" type="text" class="input input-bordered input-sm w-full" placeholder="Numero de documento" [ngModel]="numeroDocumento()" (ngModelChange)="numeroDocumento.set($event)" />
-              @if (submitted() && !numeroDocumento().trim()) {
+              @if (submitted() && !documentoValido()) {
                 <label class="label py-0">
-                  <span class="label-text-alt text-error text-xs">Debes ingresar el numero de documento</span>
+                  <span class="label-text-alt text-error text-xs">{{ numeroDocumento().trim() ? 'El documento no es válido para el tipo seleccionado' : 'Debes ingresar el numero de documento' }}</span>
                 </label>
               }
             </div>
@@ -104,9 +104,9 @@ import { ActualizarClienteRequest, CrearClienteRequest } from '../../../core/mod
             <div class="form-control">
               <label class="label py-0"><span class="label-text font-medium text-sm">Telefono *</span></label>
               <input name="telefono" type="tel" class="input input-bordered input-sm w-full" placeholder="Telefono" required [ngModel]="telefono()" (ngModelChange)="telefono.set($event)" />
-              @if (submitted() && !telefono().trim()) {
+              @if (submitted() && !telefonoValido()) {
                 <label class="label py-0">
-                  <span class="label-text-alt text-error text-xs">Debes ingresar un teléfono</span>
+                  <span class="label-text-alt text-error text-xs">{{ telefono().trim() ? 'El teléfono debe tener entre 7 y 15 dígitos' : 'Debes ingresar un teléfono' }}</span>
                 </label>
               }
             </div>
@@ -215,12 +215,26 @@ export class ClienteFormComponent implements OnInit {
   readonly error = signal('');
   readonly submitted = signal(false);
 
+  readonly documentoValido = computed(() => {
+    const numero = this.numeroDocumento().trim();
+    switch (this.tipoDocumento()) {
+      case 'CC':
+        return /^[0-9]{1,10}$/.test(numero);
+      case 'CE':
+        return /^[0-9]{1,7}$/.test(numero);
+      default:
+        return /^[a-zA-Z0-9]{1,30}$/.test(numero);
+    }
+  });
+
+  readonly telefonoValido = computed(() => /^[0-9]{7,15}$/.test(this.telefono().trim()));
+
   readonly formValid = computed(
     () =>
-      this.numeroDocumento().trim() !== '' &&
+      this.documentoValido() &&
+      this.telefonoValido() &&
       this.primerNombre().trim() !== '' &&
-      this.primerApellido().trim() !== '' &&
-      this.telefono().trim() !== '',
+      this.primerApellido().trim() !== '',
   );
 
   readonly usuarioValid = computed(

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Cita, mapaNumerosCitasPorMascota } from './cita';
+import { Cita, getHorarioLaboral, mapaNumerosCitasPorMascota } from './cita';
 
 const appointment = (idCita: number, idMascota: number, fechaCita: string, nombreMascota = 'Luna') =>
   ({ idCita, idMascota, fechaCita, nombreMascota, horaCita: '09:00', estadoCita: 'PENDIENTE' }) as Cita;
@@ -30,5 +30,16 @@ describe('número de cita por mascota', () => {
   });
   it('un duplicado no incrementa el contador', () => {
     expect(mapaNumerosCitasPorMascota([...citas, citas[1]])).toEqual(mapaNumerosCitasPorMascota(citas));
+  });
+});
+
+describe('horario laboral', () => {
+  it('cierra a las 13:00 en domingos y festivos', () => {
+    expect(getHorarioLaboral(new Date(2026, 11, 8))).toEqual({ inicio: 7, fin: 13 });
+    expect(getHorarioLaboral(new Date(2026, 11, 13))).toEqual({ inicio: 7, fin: 13 });
+  });
+
+  it('cierra a las 18:00 en un día hábil', () => {
+    expect(getHorarioLaboral(new Date(2026, 11, 9))).toEqual({ inicio: 7, fin: 18 });
   });
 });
