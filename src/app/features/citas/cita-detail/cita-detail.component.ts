@@ -17,6 +17,7 @@ import { Empleado } from '../../../core/models/empleado';
 import { Factura } from '../../../core/models/factura';
 import { Servicio } from '../../../core/models/servicio';
 import { getApiErrorMessage } from '../../../core/utils/api-error';
+import { fechaISOEnBogota } from '../../../datos/clinica';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import {
   SearchSelectComponent,
@@ -645,11 +646,7 @@ export class CitaDetailComponent implements OnInit {
   }
 
   private fechaHoyLocal(): string {
-    const hoy = new Date();
-    const year = hoy.getFullYear();
-    const month = String(hoy.getMonth() + 1).padStart(2, '0');
-    const day = String(hoy.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+    return fechaISOEnBogota();
   }
 
   formatFecha(fecha: string | null): string {

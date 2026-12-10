@@ -114,6 +114,17 @@ function clave(anio: number, mes: number, dia: number): string {
   return `${anio}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
 }
 
+/** Fecha de hoy (aaaa-mm-dd) en la zona horaria de la clínica. */
+export function fechaISOEnBogota(fecha: Date = new Date()): string {
+  const partes = partesEnBogota(fecha);
+  return clave(partes.anio, partes.mes, partes.dia);
+}
+
+/** Minutos transcurridos desde la medianoche en la zona horaria de la clínica. */
+export function minutosEnBogota(fecha: Date = new Date()): number {
+  return partesEnBogota(fecha).minutos;
+}
+
 const cacheFestivos = new Map<number, ReadonlySet<string>>();
 
 /**

@@ -20,6 +20,7 @@ import {
   SearchSelectOption,
 } from '../../../shared/components/search-select/search-select.component';
 import { CalendarDayPickerComponent } from '../../../shared/components/calendar-day-picker/calendar-day-picker.component';
+import { fechaISOEnBogota, minutosEnBogota } from '../../../datos/clinica';
 
 @Component({
   selector: 'app-cliente-cita-form',
@@ -321,8 +322,7 @@ export class ClienteCitaFormComponent implements OnInit {
     const horas: string[] = [];
 
     const esHoy = this.fechaCita() === this.minDate();
-    const ahora = new Date();
-    const minutosAhora = esHoy ? ahora.getHours() * 60 + ahora.getMinutes() : -1;
+    const minutosAhora = esHoy ? minutosEnBogota() : -1;
     const duracion = this.duracionServicio();
 
     for (
@@ -366,13 +366,7 @@ export class ClienteCitaFormComponent implements OnInit {
     return formatHoraFn(`${String(finH).padStart(2, '0')}:${String(finM).padStart(2, '0')}`);
   });
 
-  readonly minDate = computed(() => {
-    const hoy = new Date();
-    const year = hoy.getFullYear();
-    const month = String(hoy.getMonth() + 1).padStart(2, '0');
-    const day = String(hoy.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  });
+  readonly minDate = computed(() => fechaISOEnBogota());
 
   constructor() {
     // Equivalente a los watch() de Vue: al cambiar la fecha se limpia la hora y se

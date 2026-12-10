@@ -1,4 +1,4 @@
-import { esFestivo, estadoApertura, festivosDe } from './clinica';
+import { esFestivo, estadoApertura, fechaISOEnBogota, festivosDe, minutosEnBogota } from './clinica';
 
 describe('calendario de la clínica', () => {
   it('marca los festivos fijos, trasladados y de Semana Santa', () => {
@@ -61,5 +61,13 @@ describe('calendario de la clínica', () => {
 
     expect(estado.abierto).toBe(false);
     expect(estado.mensaje).toBe('Abrimos mañana a las 7:00');
+  });
+
+  it('calcula la fecha y los minutos de Bogotá para un instante UTC', () => {
+    // 04:30 UTC del 10 son las 23:30 del 9 en Bogotá.
+    const instante = new Date('2026-12-10T04:30:00Z');
+
+    expect(fechaISOEnBogota(instante)).toBe('2026-12-09');
+    expect(minutosEnBogota(instante)).toBe(23 * 60 + 30);
   });
 });
