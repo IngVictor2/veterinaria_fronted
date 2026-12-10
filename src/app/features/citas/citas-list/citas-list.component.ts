@@ -16,6 +16,7 @@ import {
 import { Empleado } from '../../../core/models/empleado';
 import { Servicio } from '../../../core/models/servicio';
 import { getApiErrorMessage } from '../../../core/utils/api-error';
+import { fechaISOEnBogota, minutosEnBogota } from '../../../datos/clinica';
 import {
   DataTableComponent,
   DataTableColumn,
@@ -468,8 +469,7 @@ export class CitasListComponent implements OnInit {
     const horas: string[] = [];
 
     const esHoy = this.confirmFechaCita() === this.minDate();
-    const ahora = new Date();
-    const minutosAhora = esHoy ? ahora.getHours() * 60 + ahora.getMinutes() : -1;
+    const minutosAhora = esHoy ? minutosEnBogota() : -1;
 
     for (let h = inicio; h < fin; h++) {
       for (let m = 0; m < 60; m += 30) {
@@ -500,13 +500,7 @@ export class CitasListComponent implements OnInit {
     return horas;
   });
 
-  readonly minDate = computed(() => {
-    const hoy = new Date();
-    const year = hoy.getFullYear();
-    const month = String(hoy.getMonth() + 1).padStart(2, '0');
-    const day = String(hoy.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  });
+  readonly minDate = computed(() => fechaISOEnBogota());
 
   constructor() {
     // Equivalente a los watch() de Vue sobre confirmForm: al cambiar la fecha se
