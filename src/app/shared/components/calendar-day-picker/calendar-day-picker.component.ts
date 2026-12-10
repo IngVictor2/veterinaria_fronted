@@ -10,7 +10,8 @@ import {
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { CitasApiService } from '../../../core/services/citas-api.service';
-import { Cita, formatHora, getDuracionServicio } from '../../../core/models/cita';
+import { Cita, formatHora, getDuracionServicio, getHorarioLaboral } from '../../../core/models/cita';
+import { partesEnBogota } from '../../../datos/clinica';
 
 type EstadoDia = 'free' | 'partial' | 'full' | 'past';
 
@@ -267,7 +268,15 @@ export class CalendarDayPickerComponent {
 
   readonly dayNames = ['Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab', 'Dom'];
 
-  private readonly today = new Date();
+  // Fecha y hora actuales en la zona horaria de la clínica, no en la del dispositivo.
+  private readonly partesHoy = partesEnBogota();
+  private readonly today = new Date(
+    this.partesHoy.anio,
+    this.partesHoy.mes - 1,
+    this.partesHoy.dia,
+    Math.floor(this.partesHoy.minutos / 60),
+    this.partesHoy.minutos % 60,
+  );
 
   readonly currentMonth = signal(this.today.getMonth());
   readonly currentYear = signal(this.today.getFullYear());
@@ -373,8 +382,8 @@ export class CalendarDayPickerComponent {
     if (!citas || citas.length === 0) return 'free';
 
     const date = new Date(this.currentYear(), this.currentMonth(), day);
-    const esDomingo = date.getDay() === 0;
-    const maxMinutes = esDomingo ? 6 * 60 : 11 * 60;
+    const { inicio, fin } = getHorarioLaboral(date);
+    const maxMinutes = (fin - inicio) * 60;
     let totalOcupado = 0;
 
     for (const cita of citas) {
@@ -392,7 +401,7 @@ export class CalendarDayPickerComponent {
       this.today.getDate() === day;
     if (esHoy) {
       const minutosPasados = this.today.getHours() * 60 + this.today.getMinutes();
-      const horasRestantes = maxMinutes - Math.max(minutosPasados, 7 * 60);
+      const horasRestantes = maxMinutes - Math.max(minutosPasados - inicio * 60, 0);
       if (totalOcupado >= horasRestantes) return 'full';
     } else {
       if (totalOcupado >= maxMinutes) return 'full';
