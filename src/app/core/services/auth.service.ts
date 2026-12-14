@@ -161,17 +161,21 @@ export class AuthService {
     await firstValueFrom(this.authApi.resetPassword(token, { password }));
   }
 
+  limpiarSesion(): void {
+    this._token.set(null);
+    this._usuario.set(null);
+    localStorage.removeItem('token');
+    localStorage.removeItem('usuario');
+    this.limpiarEmpleadoActual();
+  }
+
   async logout(): Promise<void> {
     try {
       await firstValueFrom(this.authApi.logout());
     } catch {
       // ignore error
     } finally {
-      this._token.set(null);
-      this._usuario.set(null);
-      localStorage.removeItem('token');
-      localStorage.removeItem('usuario');
-      this.limpiarEmpleadoActual();
+      this.limpiarSesion();
     }
   }
 

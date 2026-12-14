@@ -56,6 +56,14 @@ export const routes: Routes = [
         loadComponent: () => import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
       },
       {
+        path: 'acceso-denegado',
+        title: 'Acceso no autorizado | VetClinic',
+        loadComponent: () =>
+          import('./features/auth/acceso-denegado/acceso-denegado.component').then(
+            (m) => m.AccesoDenegadoComponent,
+          ),
+      },
+      {
         path: 'mis-mascotas',
         canActivate: [permisosGuard],
         data: { modulos: ['MASCOTAS'], roles: ['CLIENTE'] },

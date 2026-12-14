@@ -30,6 +30,9 @@ function extraerMensaje(body: unknown): string | null {
  */
 export function getApiErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof HttpErrorResponse) {
+    if (error.status === 0 || [502, 503, 504].includes(error.status)) {
+      return 'No se pudo conectar con el servidor. Verifica tu conexión e inténtalo de nuevo.';
+    }
     return extraerMensaje(error.error) ?? fallback;
   }
   return fallback;

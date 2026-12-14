@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
@@ -164,13 +164,20 @@ import { AuthService } from '../../../core/services/auth.service';
 export class LoginComponent {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
 
   readonly correo = signal('');
   readonly password = signal('');
   readonly loading = signal(false);
-  readonly error = signal('');
+  readonly error = signal(
+    this.route.snapshot.queryParamMap.get('motivo') === 'sesion-expirada'
+      ? 'Tu sesión expiró o no es válida. Inicia sesión nuevamente.'
+      : '',
+  );
   readonly showPassword = signal(false);
   readonly focusedField = signal('');
+
+  private readonly returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
 
   normalizeCorreo(): void {
     this.correo.set(this.correo().trim().toLowerCase());
@@ -199,7 +206,11 @@ export class LoginComponent {
     this.loading.set(true);
     try {
       await this.auth.login({ correo: this.correo(), password: this.password() });
-      this.router.navigateByUrl('/dashboard');
+      const destino =
+        this.returnUrl && this.returnUrl.startsWith('/') && !this.returnUrl.startsWith('//')
+          ? this.returnUrl
+          : '/dashboard';
+      await this.router.navigateByUrl(destino);
     } catch (e: unknown) {
       const status = e instanceof HttpErrorResponse ? e.status : null;
       this.error.set(

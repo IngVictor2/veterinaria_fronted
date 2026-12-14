@@ -3,6 +3,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ServiciosApiService } from '../../../core/services/servicios-api.service';
+import { getApiErrorMessage } from '../../../core/utils/api-error';
 import { CrearServicioRequest, Servicio } from '../../../core/models/servicio';
 import {
   DataTableComponent,
@@ -27,6 +28,11 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
   ],
   template: `
     <div>
+      @if (error()) {
+        <div class="alert alert-error mb-4">
+          <span>{{ error() }}</span>
+        </div>
+      }
       <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
         <h1 class="text-2xl sm:text-3xl font-extrabold text-[#374151]">Servicios</h1>
         <button class="btn btn-primary" (click)="openForm()">
@@ -324,6 +330,7 @@ export class ServiciosListComponent implements OnInit {
   readonly showInactive = signal(false);
   readonly search = signal('');
   readonly submitted = signal(false);
+  readonly error = signal('');
 
   readonly idServicio = signal(0);
   readonly nombre = signal('');
@@ -375,10 +382,11 @@ export class ServiciosListComponent implements OnInit {
 
   async loadData(): Promise<void> {
     this.loading.set(true);
+    this.error.set('');
     try {
       this.data.set(await firstValueFrom(this.serviciosApi.getAll(this.showInactive())));
     } catch (e: unknown) {
-      console.error('Error loading servicios', e);
+      this.error.set(getApiErrorMessage(e, 'No se pudieron cargar los servicios'));
     } finally {
       this.loading.set(false);
     }
@@ -431,7 +439,7 @@ export class ServiciosListComponent implements OnInit {
       this.showForm.set(false);
       await this.loadData();
     } catch (e: unknown) {
-      console.error('Error saving servicio', e);
+      this.error.set(getApiErrorMessage(e, 'No se pudo guardar el servicio'));
     }
   }
 
@@ -448,7 +456,7 @@ export class ServiciosListComponent implements OnInit {
       this.showDeleteDialog.set(false);
       await this.loadData();
     } catch (e: unknown) {
-      console.error('Error deleting servicio', e);
+      this.error.set(getApiErrorMessage(e, 'No se pudo eliminar el servicio'));
     }
   }
 
